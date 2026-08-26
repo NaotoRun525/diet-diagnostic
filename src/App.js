@@ -92,7 +92,7 @@ const NAVY = "#1A3A6B";
 const GOLD = "#E8B84B";
 const OPT_COLORS = ["#3A7BC8", "#5A8A6A", "#E8B84B", "#9B7DB8"];
 
-const LINE_URL = "https://lin.ee/your-line-url"; // ← LINEのURLに変更
+const LINE_URL = "https://lin.ee/YruwsYg";
 
 const styles = {
   app: {
