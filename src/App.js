@@ -151,6 +151,15 @@ export default function App() {
     track("lp_view", { page: "top" });
   }, []);
 
+  useEffect(() => {
+    if (screen === "quiz") {
+      track("diagnosis_question_view", { question_id: questions[current].id });
+    }
+    if (screen === "result") {
+      track("diagnosis_result_view", { score, result_step: getStep(score) });
+    }
+  }, [screen, current]);
+
   const totalScore = answers.reduce((sum, a) => sum + a.score, 0);
   const getStep = (score) => {
     if (score <= 3) return 1;
