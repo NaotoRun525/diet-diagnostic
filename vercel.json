@@ -1,5 +1,1 @@
-{
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/" }
-  ]
-}
+{"redirects":[{"destination":"/?utm_source=x&utm_medium=bio&utm_campaign=diagnosis","permanent":false,"source":"/x"},{"destination":"/?utm_source=threads&utm_medium=bio&utm_campaign=diagnosis","permanent":false,"source":"/t"}],"rewrites":[{"destination":"/","source":"/(.*)"}]}
