@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { initAnalytics, track } from "./analytics";
 
 const questions = [
   {
@@ -145,6 +146,11 @@ export default function App() {
   const [answers, setAnswers] = useState([]);
   const [selected, setSelected] = useState(null);
 
+  useEffect(() => {
+    initAnalytics();
+    track("lp_view", { page: "top" });
+  }, []);
+
   const totalScore = answers.reduce((sum, a) => sum + a.score, 0);
   const getStep = (score) => {
     if (score <= 3) return 1;
@@ -154,17 +160,21 @@ export default function App() {
 
   const handleNext = () => {
     if (!selected) return;
+    track("diagnosis_answer", { question_id: questions[current].id, answer_label: selected.label });
     const newAnswers = [...answers, selected];
     setAnswers(newAnswers);
     if (current < questions.length - 1) {
       setCurrent(current + 1);
       setSelected(null);
     } else {
+      const finalScore = newAnswers.reduce((s, a) => s + a.score, 0);
+      track("diagnosis_complete", { score: finalScore, result_step: getStep(finalScore) });
       setScreen("result");
     }
   };
 
   const handleRestart = () => {
+    track("diagnosis_restart");
     setScreen("top");
     setCurrent(0);
     setAnswers([]);
@@ -225,7 +235,7 @@ export default function App() {
             </div>
 
             <button
-              onClick={() => setScreen("quiz")}
+              onClick={() => { track("diagnosis_start"); setScreen("quiz"); }}
               style={{ ...styles.btn, background: NAVY, color: "#fff", boxShadow: `0 4px 0 #0D1F3A` }}
             >
               診断をはじめる →
@@ -374,6 +384,7 @@ export default function App() {
               <div style={{ color: "#C8D8E8", fontSize: 12, marginBottom: 16 }}>完全無料・勧誘なし・30分</div>
               <a
                 href={LINE_URL}
+                onClick={() => track("line_click", { score, result_step: getStep(score) })}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{ display: "block", background: GOLD, borderRadius: 10, padding: "14px", fontSize: 15, fontWeight: 700, color: "#7A5A00", textDecoration: "none" }}
