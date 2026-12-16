@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>基礎代謝・総代謝 計算ツール</title>
+<style>
+:root{--navy:#1A3A6B;--gold:#E8B84B;--sage:#8FAF98;--bg:#F6F7F9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#222;font-family:-apple-system,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;line-height:1.6}
+header{background:var(--navy);color:#fff;padding:20px 16px;text-align:center}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;font-size:12px;color:var(--gold)}
+main{max-width:560px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px;color:var(--navy)}
+label:first-child{margin-top:0}
+input,select{width:100%;padding:12px;font-size:16px;border:1px solid #ccd;border-radius:8px;background:#fff}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;padding:12px;font-size:16px;border:1px solid #ccd;background:#fff;border-radius:8px}
+.seg button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.hint{font-size:11px;color:#667;margin-top:3px}
+.big{text-align:center;padding:8px 0}
+.big .n{font-size:38px;font-weight:700;color:var(--navy)}
+.big .n small{font-size:14px;font-weight:400}
+.big .t{font-size:12px;color:#667}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px 4px;border-bottom:1px solid #eee;text-align:left}
+td:last-child,th:last-child{text-align:right}
+th{font-size:12px;color:#667;font-weight:600}
+h2{font-size:15px;margin:0 0 8px;color:var(--navy);border-left:4px solid var(--gold);padding-left:8px}
+.note{font-size:12px;color:#556;background:#FFF8E5;border-radius:8px;padding:10px;margin-top:10px}
+.err{color:#c33;font-size:13px;text-align:center}
+footer{font-size:11px;color:#778;text-align:center;padding:8px 16px 28px}
+</style></head><body>
+<header><h1>基礎代謝・総代謝 計算ツール</h1><p>日本人の食事摂取基準（2025年版）準拠</p></header>
+<main>
+<div class="card">
+<label>性別</label>
+<div class="seg"><button id="m" class="on" type="button">男性</button><button id="f" type="button">女性</button></div>
+<div class="row">
+<div><label for="age">年齢（歳）</label><input id="age" type="number" inputmode="numeric" placeholder="35"></div>
+<div><label for="h">身長（cm）</label><input id="h" type="number" inputmode="decimal" placeholder="170"></div>
+<div><label for="w">体重（kg）</label><input id="w" type="number" inputmode="decimal" placeholder="70"></div>
+</div>
+<label for="bf">体脂肪率（%）※任意</label>
+<input id="bf" type="number" inputmode="decimal" placeholder="わかる場合のみ">
+<label for="pal">身体活動レベル</label>
+<select id="pal">
+<option value="1.5">低い（1.50）生活の大部分が座位で静的な活動が中心</option>
+<option value="1.75" selected>ふつう（1.75）座位中心だが移動・立ち作業・家事・軽いスポーツあり</option>
+<option value="2">高い（2.00）移動や立位の多い仕事、または活発な運動習慣あり</option>
+</select>
+<div id="err" class="err"></div>
+</div>
+
+<div id="out" style="display:none">
+<div class="card big">
+<div class="t">1日の消費エネルギー（総代謝）の目安</div>
+<div class="n" id="tdee">-<small> kcal</small></div>
+<div class="t" id="tdeeSub"></div>
+</div>
+<div class="card">
+<h2>基礎代謝（計算方法別）</h2>
+<table id="bmrTbl"></table>
+<div class="note">どの式も「目安」です。同じ年齢・性別でも個人差があります。計算値だけに頼らず、体重の推移を見ながら食事量を調整しましょう。</div>
+</div>
+<div class="card">
+<h2>総代謝（PAL別・国立健康・栄養研究所の式ベース）</h2>
+<table id="palTbl"></table>
+</div>
+<div class="card">
+<h2>BMIと目標体重の範囲</h2>
+<table id="bmiTbl"></table>
+</div>
+</div>
+<footer>このツールはインターネット接続なしで動作します。入力した数値はどこにも送信・保存されません。</footer>
+</main>
+<script>
+(function(){
+var sex='m';
+var $=function(i){return document.getElementById(i)};
+function setSex(s){sex=s;$('m').className=s==='m'?'on':'';$('f').className=s==='f'?'on':'';calc()}
+$('m').onclick=function(){setSex('m')};$('f').onclick=function(){setSex('f')};
+['age','h','w','bf','pal'].forEach(function(i){$(i).addEventListener('input',calc)});
+// 基礎代謝基準値 (kcal/kg/日) 2025年版
+function base(age){
+ var t=[[29,23.7,22.1],[49,22.5,21.9],[64,21.8,20.7],[74,21.6,20.7],[999,21.5,20.7]];
+ for(var i=0;i<t.length;i++)if(age<=t[i][0])return sex==='m'?t[i][1]:t[i][2];
+}
+function bmiRange(age){return age<=49?[18.5,24.9]:age<=64?[20.0,24.9]:[21.5,24.9]}
+function r(x){return Math.round(x)}
+function fmt(x){return r(x).toLocaleString('ja-JP')}
+function calc(){
+ var age=+$('age').value,h=+$('h').value,w=+$('w').value,bf=$('bf').value===''?null:+$('bf').value,pal=+$('pal').value;
+ var e=$('err');
+ if(!(age&&h&&w)){$('out').style.display='none';e.textContent='';return}
+ if(age<18||age>120||h<100||h>230||w<20||w>300||(bf!==null&&(bf<3||bf>70))){
+  $('out').style.display='none';e.textContent='入力値を確認してください（18歳以上の成人向けです）';return}
+ e.textContent='';
+ var A=base(age)*w;
+ var B=(0.1238+0.0481*w+0.0234*h-0.0138*age-(sex==='m'?0.5473:1.0946))*1000/4.186;
+ var C=10*w+6.25*h-5*age+(sex==='m'?5:-161);
+ var rows=[['基準値法（基準値×体重）',A],['国立健康・栄養研究所の式',B],['Mifflin-St Jeor式',C]];
+ if(bf!==null)rows.push(['Katch-McArdle式（体脂肪率）',370+21.6*w*(1-bf/100)]);
+ var html='<tr><th>方法</th><th>kcal/日</th></tr>';
+ rows.forEach(function(x){html+='<tr><td>'+x[0]+'</td><td>'+fmt(x[1])+'</td></tr>'});
+ $('bmrTbl').innerHTML=html;
+ $('tdee').innerHTML=fmt(B*pal)+'<small> kcal</small>';
+ $('tdeeSub').textContent='基礎代謝 '+fmt(B)+' kcal × 身体活動レベル '+pal;
+ var ph='<tr><th>レベル</th><th>kcal/日</th></tr>';
+ [['低い（1.50）',1.5],['ふつう（1.75）',1.75],['高い（2.00）',2]].forEach(function(x){
+  ph+='<tr><td>'+x[0]+(x[1]===pal?' ◀':'')+'</td><td>'+fmt(B*x[1])+'</td></tr>'});
+ $('palTbl').innerHTML=ph;
+ var bmi=w/Math.pow(h/100,2),br=bmiRange(age),m=h/100;
+ $('bmiTbl').innerHTML='<tr><td>あなたのBMI</td><td>'+bmi.toFixed(1)+'</td></tr>'+
+  '<tr><td>目標とするBMI（'+(age<=49?'18〜49歳':age<=64?'50〜64歳':'65歳以上')+'）</td><td>'+br[0]+'〜'+br[1]+'</td></tr>'+
+  '<tr><td>目標体重の範囲</td><td>'+(br[0]*m*m).toFixed(1)+'〜'+(br[1]*m*m).toFixed(1)+' kg</td></tr>';
+ $('out').style.display='block';
+}
+})();
+</script>
+</body></html>
