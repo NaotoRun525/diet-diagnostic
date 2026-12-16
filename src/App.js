@@ -388,9 +388,9 @@ export default function App() {
 
             {/* CTA */}
             <div style={{ background: NAVY, borderRadius: 14, padding: "20px", marginBottom: 12, textAlign: "center" }}>
-              <div style={{ color: GOLD, fontSize: 11, letterSpacing: 1, marginBottom: 6 }}>＼ 正しい順番を一緒に整えましょう ／</div>
-              <div style={{ color: "#fff", fontSize: 14, fontWeight: 700, marginBottom: 4 }}>まずは無料相談から</div>
-              <div style={{ color: "#C8D8E8", fontSize: 12, marginBottom: 16 }}>完全無料・勧誘なし・30分</div>
+              <div style={{ color: GOLD, fontSize: 11, letterSpacing: 1, marginBottom: 6 }}>＼ LINE登録 無料特典 ／</div>
+              <div style={{ color: "#fff", fontSize: 15, fontWeight: 700, marginBottom: 6, lineHeight: 1.5 }}>「大会・受験方式 逆算シート」を<br />プレゼントします</div>
+              <div style={{ color: "#C8D8E8", fontSize: 12, marginBottom: 16, lineHeight: 1.7 }}>いつまでに何kg痩せたいかから逆算して、<br />今週やる3つ・今日やる1つまで決められるシートです。<br />書けたら「書きました」と送ってください。一緒に確認します。</div>
               <a
                 href={LINE_URL}
                 onClick={() => track("line_click", { score, result_step: getStep(score) })}
@@ -398,13 +398,12 @@ export default function App() {
                 rel="noopener noreferrer"
                 style={{ display: "block", background: GOLD, borderRadius: 10, padding: "14px", fontSize: 15, fontWeight: 700, color: "#7A5A00", textDecoration: "none" }}
               >
-                LINEで無料相談を申し込む →
+                LINEで特典を受け取る →
               </a>
             </div>
 
-            <div style={{ background: "#EEF5FC", borderRadius: 10, padding: "14px 16px", marginBottom: 16, textAlign: "center" }}>
-              <div style={{ fontSize: 12, color: NAVY, fontWeight: 600, marginBottom: 4 }}>正しい順番の詳細はこちら</div>
-              <div style={{ fontSize: 12, color: "#7A8BAA" }}>プロフィールのリンクから確認できます</div>
+            <div style={{ textAlign: "center", fontSize: 11, color: "#999", marginBottom: 16 }}>
+              完全無料・勧誘なし。無料相談（30分）もLINEから申し込めます。
             </div>
 
             <button
