@@ -388,9 +388,18 @@ export default function App() {
 
             {/* CTA */}
             <div style={{ background: NAVY, borderRadius: 14, padding: "20px", marginBottom: 12, textAlign: "center" }}>
-              <div style={{ color: GOLD, fontSize: 11, letterSpacing: 1, marginBottom: 6 }}>＼ LINE登録 無料特典 ／</div>
-              <div style={{ color: "#fff", fontSize: 15, fontWeight: 700, marginBottom: 6, lineHeight: 1.5 }}>「大会・受験方式 逆算シート」を<br />プレゼントします</div>
-              <div style={{ color: "#C8D8E8", fontSize: 12, marginBottom: 16, lineHeight: 1.7 }}>いつまでに何kg痩せたいかから逆算して、<br />今週やる3つ・今日やる1つまで決められるシートです。<br />書けたら「書きました」と送ってください。一緒に確認します。</div>
+              <div style={{ color: GOLD, fontSize: 11, letterSpacing: 1, marginBottom: 6 }}>＼ LINE登録 無料プレゼント ／</div>
+              <div style={{ color: "#fff", fontSize: 16, fontWeight: 700, marginBottom: 10, lineHeight: 1.5 }}>正しい順番スタートセット<br />6点まとめてプレゼントします</div>
+              <div style={{ display: "inline-block", background: GOLD, borderRadius: 20, padding: "5px 14px", fontSize: 12, fontWeight: 700, color: "#7A5A00", marginBottom: 12 }}>通常500円の教材3本（1,500円分）も無料！</div>
+              <img src="/line-gift-set.jpg" alt="LINE登録 無料プレゼント 正しい順番スタートセット 6点セット 通常500円の教材3本も無料" style={{ width: "100%", borderRadius: 10, marginBottom: 12, display: "block" }} />
+              <div style={{ textAlign: "left", color: "#EAF0F8", fontSize: 12.5, lineHeight: 1.9, marginBottom: 14 }}>
+                <div>① <b>逆算シート</b>（目標と期限を決める）</div>
+                <div>② <b>最初の21日チェックリスト</b>（今日から始める）</div>
+                <div>③ <b>基礎代謝 計算ツール</b>（自分の数字を知る）</div>
+                <div>④ <b>教材01 全文</b>「痩せたあと、どんな自分になりたいのか」（通常500円）</div>
+                <div>⑤ <b>教材02 全文</b>「最初の21日を越えれば、習慣になる」（通常500円）</div>
+                <div>⑥ <b>教材04 全文</b>「待っていても、やる気は来ない」（通常500円）</div>
+              </div>
               <a
                 href={LINE_URL}
                 onClick={() => track("line_click", { score, result_step: getStep(score) })}
@@ -398,8 +407,9 @@ export default function App() {
                 rel="noopener noreferrer"
                 style={{ display: "block", background: GOLD, borderRadius: 10, padding: "14px", fontSize: 15, fontWeight: 700, color: "#7A5A00", textDecoration: "none" }}
               >
-                LINEで特典を受け取る →
+                LINEで無料プレゼントを受け取る →
               </a>
+              <div style={{ color: "#C8D8E8", fontSize: 11, marginTop: 10 }}>友だち追加後、すぐに6点セットが届きます</div>
             </div>
 
             <div style={{ textAlign: "center", fontSize: 11, color: "#999", marginBottom: 16 }}>

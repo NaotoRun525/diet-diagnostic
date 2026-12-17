@@ -3,6 +3,22 @@
 
 const GA_ID = process.env.REACT_APP_GA_MEASUREMENT_ID || "G-0GZ2P3Q0WB";
 
+// 自分たちでの表示確認をGA4の数字に入れないための仕組み。
+// https://diet-diagnostic.vercel.app/?check=1 のように開くと、
+// そのタブ（セッション）ではGA4へ何も送らない。
+function isInternalCheck() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("check") === "1" || params.get("internal") === "1") {
+      sessionStorage.setItem("lp_internal_check", "1");
+      return true;
+    }
+    return sessionStorage.getItem("lp_internal_check") === "1";
+  } catch (e) {
+    return false;
+  }
+}
+
 function captureUtm() {
   try {
     const params = new URLSearchParams(window.location.search);
@@ -29,6 +45,7 @@ function getUtm() {
 }
 
 export function initAnalytics() {
+  if (isInternalCheck()) return;
   getUtm();
   if (!GA_ID || typeof window === "undefined") return;
   if (window.__gaInitialized) return;
@@ -47,6 +64,7 @@ export function initAnalytics() {
 }
 
 export function track(eventName, params = {}) {
+  if (isInternalCheck()) return;
   const payload = { ...getUtm(), ...params };
   try {
     window.dataLayer = window.dataLayer || [];
