@@ -19,8 +19,8 @@
   .lead { font-size: 15px; color: #555; }
   label.q { display: block; font-weight: bold; margin: 18px 0 6px; font-size: 15.5px; color: #1a3a6b; border-left: 5px solid #ff9800; padding-left: 10px; line-height: 1.55; }
   .hint { font-size: 13px; color: #888; font-weight: normal; display: block; margin-top: 2px; }
-  input[type=text], input[type=number], input[type=date], textarea { width: 100%; font-size: 16px; padding: 12px; border: 2px solid #ffd9a8; border-radius: 10px; background: #fffdf7; font-family: inherit; line-height: 1.6; }
-  textarea { min-height: 84px; resize: vertical; }
+  input[type=text], input[type=number], input[type=date], textarea { width: 100%; font-size: 16px; padding: 8px 10px; border: 1.5px solid #ffd9a8; border-radius: 8px; background: #fffdf7; font-family: inherit; line-height: 1.6; }
+  textarea { min-height: 64px; resize: vertical; }
   input:focus, textarea:focus { outline: none; border-color: #ff9800; background: #fff; }
   .row3 { display: flex; gap: 10px; }
   .row3 > div { flex: 1; }
@@ -33,12 +33,7 @@
   th { background: #1a3a6b; color: #fff; font-size: 13px; padding: 7px 7px; text-align: left; border-radius: 0; }
   td { border-bottom: 1px solid #eee; padding: 6px 5px; vertical-align: middle; }
   td.when { font-weight: bold; white-space: nowrap; width: 76px; color: #1a3a6b; }
-  td input { border: none; background: transparent; padding: 6px 5px; font-size: 16px; }
-  .checks { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; margin-top: 12px; }
-  .day { border: 2px solid #ffd9a8; border-radius: 10px; padding: 10px 2px 8px; text-align: center; background: #fffdf7; cursor: pointer; user-select: none; -webkit-user-select: none; }
-  .day .d { font-size: 11px; color: #888; display: block; }
-  .day .mark { font-size: 22px; line-height: 1.25; display: block; color: #ddd; font-weight: bold; }
-  .day.done { background: #fff0f5; border-color: #e91e63; }
+  td input[type=text] { border: 1.5px solid #ffd9a8; background: #fffdf7; padding: 8px 10px; font-size: 16px; border-radius: 8px; }
   .day.done .mark { color: #e91e63; }
   .cta { background: linear-gradient(160deg,#0b2a5b,#1a3a6b); color: #fff; border-radius: 14px; padding: 18px 16px; margin: 16px 0; text-align: center; font-size: 14.5px; }
   .cta strong { color: #e8b84b; }
@@ -123,9 +118,7 @@
   <div class="card">
     <span class="step">STEP 4</span>
     <h2>まず21日、続ける形にする</h2>
-    <p class="lead">新しい行動は、最初の21日を越えると習慣になりやすくなります。今日決めた1つを、21日だけ続けてみましょう。できたらマスをタップして印をつけてください。</p>
-    <div class="checks" id="checks"></div>
-    <p class="note" id="checkCount"></p>
+    <p class="lead">新しい行動は、最初の21日を越えると習慣になりやすくなります。今日決めた1つを、21日だけ続けてみましょう。毎日の記録は、プレゼント2の<a href="21day-checklist.html">「最初の21日チェックリスト」</a>でつけてください。</p>
 
     <label class="q">週1回の振り返り</label>
     <label class="q">今週、できたことは？</label>
@@ -163,9 +156,9 @@
 <script>
 (function(){
   var KEY='gyakusan-sheet-v1';
-  var state={checks:{}};
+  var state={};
   try{ var raw=localStorage.getItem(KEY); if(raw) state=JSON.parse(raw); }catch(e){}
-  if(!state.checks) state.checks={};
+  delete state.checks;
   var fields=document.querySelectorAll('[data-save]');
   var saveState=document.getElementById('saveState');
   function stamp(){
@@ -184,22 +177,6 @@
     f.addEventListener('change', function(){ calc(); save(); });
   });
   document.getElementById('saveBtn').addEventListener('click', save);
-  // 21日チェック
-  var box=document.getElementById('checks');
-  function renderChecks(){
-    box.innerHTML=''; var n=0;
-    for(var i=1;i<=21;i++){
-      (function(i){
-        var div=document.createElement('div');
-        div.className='day'+(state.checks[i]?' done':'');
-        div.innerHTML='<span class="d">'+i+'日目</span><span class="mark">'+(state.checks[i]?'○':'・')+'</span>';
-        div.addEventListener('click', function(){ state.checks[i]=!state.checks[i]; save(); renderChecks(); });
-        box.appendChild(div);
-        if(state.checks[i]) n++;
-      })(i);
-    }
-    document.getElementById('checkCount').textContent = n>0 ? ('現在 '+n+'日 / 21日　できなかった日があっても、翌日に戻れば大丈夫です。') : 'できたらマスをタップしてください。';
-  }
   // 逆算の自動計算
   function calc(){
     var now=parseFloat(document.getElementById('weightNow').value);
@@ -221,7 +198,7 @@
     }
     boxEl.innerHTML='期日と体重を入れると、<br>1週間あたりのペースを自動で計算します。';
   }
-  renderChecks(); calc();
+  calc();
   if(localStorage.getItem(KEY)) saveState.textContent='前回の入力を読み込みました';
 })();
 </script>
